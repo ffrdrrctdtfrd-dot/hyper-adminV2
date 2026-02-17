@@ -1,6 +1,86 @@
 --==================================================
--- CONFIG INICIAL (MUDE AQUI SE QUISER)
--- Dark | Purple | Light
+-- KEY SYSTEM
+--==================================================
+local KEY = "Hyper V2"
+local KEY_LINK = "https://linkvertise.com/3645747/UkXeKg1aekw6?o=sharing" -- MUDA AQUI
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local Debris = game:GetService("Debris")
+local lp = Players.LocalPlayer
+
+local keyGui = Instance.new("ScreenGui", game.CoreGui)
+keyGui.ResetOnSpawn = false
+
+local frame = Instance.new("Frame", keyGui)
+frame.Size = UDim2.new(0, 320, 0, 170)
+frame.Position = UDim2.new(0.5, -160, 0.5, -85)
+frame.BackgroundColor3 = Color3.fromRGB(25,25,35)
+Instance.new("UICorner", frame)
+
+local title = Instance.new("TextLabel", frame)
+title.Size = UDim2.new(1,0,0,30)
+title.Text = "Hyper Admin Key"
+title.BackgroundTransparency = 1
+title.TextColor3 = Color3.fromRGB(140,180,255)
+title.Font = Enum.Font.GothamBold
+title.TextSize = 16
+
+local box = Instance.new("TextBox", frame)
+box.Size = UDim2.new(0.9,0,0,32)
+box.Position = UDim2.new(0.05,0,0.28,0)
+box.PlaceholderText = "Digite a chave..."
+box.BackgroundColor3 = Color3.fromRGB(35,35,50)
+box.TextColor3 = Color3.new(1,1,1)
+box.Font = Enum.Font.Gotham
+box.TextSize = 14
+Instance.new("UICorner", box)
+
+local button = Instance.new("TextButton", frame)
+button.Size = UDim2.new(0.9,0,0,30)
+button.Position = UDim2.new(0.05,0,0.55,0)
+button.Text = "Confirmar"
+button.BackgroundColor3 = Color3.fromRGB(60,70,140)
+button.TextColor3 = Color3.new(1,1,1)
+button.Font = Enum.Font.GothamBold
+button.TextSize = 14
+Instance.new("UICorner", button)
+
+local linkBtn = Instance.new("TextButton", frame)
+linkBtn.Size = UDim2.new(0.9,0,0,28)
+linkBtn.Position = UDim2.new(0.05,0,0.78,0)
+linkBtn.Text = "🔑 Pegar Link da Key"
+linkBtn.BackgroundColor3 = Color3.fromRGB(45,45,65)
+linkBtn.TextColor3 = Color3.fromRGB(180,255,180)
+linkBtn.Font = Enum.Font.Gotham
+linkBtn.TextSize = 13
+Instance.new("UICorner", linkBtn)
+
+local unlocked = false
+
+button.MouseButton1Click:Connect(function()
+	if box.Text == KEY then
+		unlocked = true
+		keyGui:Destroy()
+	else
+		box.Text = ""
+		box.PlaceholderText = "Chave incorreta 😈"
+	end
+end)
+
+linkBtn.MouseButton1Click:Connect(function()
+	if setclipboard then
+		setclipboard(KEY_LINK)
+		linkBtn.Text = "Link copiado 😈🔥"
+	else
+		linkBtn.Text = "Executor sem clipboard"
+	end
+end)
+
+repeat task.wait() until unlocked
+
+--==================================================
+-- CONFIG
 --==================================================
 local CURRENT_THEME = "Dark"
 
@@ -10,14 +90,6 @@ local CURRENT_THEME = "Dark"
 local WindUI = loadstring(game:HttpGet(
     "https://github.com/Footagesus/WindUI/releases/latest/download/main.lua"
 ))()
-
---==================================================
--- SERVICES
---==================================================
-local Players = game:GetService("Players")
-local RunService = game:GetService("RunService")
-local Debris = game:GetService("Debris")
-local lp = Players.LocalPlayer
 
 --==================================================
 -- WINDOW
@@ -38,13 +110,13 @@ local AdminTab  = Window:Tab({Title="Admin",  Icon="crown"})
 local FunTab    = Window:Tab({Title="Fun",    Icon="zap"})
 local MusicTab  = Window:Tab({Title="Music",  Icon="music"})
 local SkyTab    = Window:Tab({Title="Sky",    Icon="cloud"})
-local ConfigTab = Window:Tab({Title="Config", Icon="settings"})
 
 --==================================================
 -- BASIC
 --==================================================
 local flying = false
 local noclip = false
+local flyConn
 
 BasicTab:Slider({
     Title="WalkSpeed",
@@ -73,15 +145,17 @@ BasicTab:Toggle({
         if not hrp then return end
 
         if state then
-            local bv = Instance.new("BodyVelocity",hrp)
-            bv.Name="Fly"
-            bv.MaxForce=Vector3.new(9e9,9e9,9e9)
-            RunService.RenderStepped:Connect(function()
+            local bv = Instance.new("BodyVelocity", hrp)
+            bv.Name = "Fly"
+            bv.MaxForce = Vector3.new(9e9,9e9,9e9)
+
+            flyConn = RunService.RenderStepped:Connect(function()
                 if bv.Parent and flying then
-                    bv.Velocity = workspace.CurrentCamera.CFrame.LookVector*80
+                    bv.Velocity = workspace.CurrentCamera.CFrame.LookVector * 80
                 end
             end)
         else
+            if flyConn then flyConn:Disconnect() end
             if hrp:FindFirstChild("Fly") then hrp.Fly:Destroy() end
         end
     end
@@ -127,94 +201,14 @@ local function getTarget()
     return Players:FindFirstChild(adminTarget) or lp
 end
 
-AdminTab:Button({
-    Title="Gigante",
-    Callback=function()
-        local c=getTarget().Character
-        if not c then return end
-        for _,v in pairs(c:GetDescendants()) do
-            if v:IsA("BasePart") then v.Size*=3 end
-        end
-    end
-})
-
-AdminTab:Button({
-    Title="Mini Player",
-    Callback=function()
-        local c=getTarget().Character
-        if not c then return end
-        for _,v in pairs(c:GetDescendants()) do
-            if v:IsA("BasePart") then v.Size*=0.4 end
-        end
-    end
-})
-
-AdminTab:Button({
-    Title="Explodir Cabeça",
-    Callback=function()
-        local c=getTarget().Character
-        if c and c:FindFirstChild("Head") then
-            local ex=Instance.new("Explosion",workspace)
-            ex.Position=c.Head.Position
-            ex.BlastRadius=5
-            ex.BlastPressure=0
-            c.Head:Destroy()
-        end
-    end
-})
-
-AdminTab:Button({
-    Title="Explodir Jogador",
-    Callback=function()
-        local c=getTarget().Character
-        if c and c:FindFirstChild("HumanoidRootPart") then
-            local ex=Instance.new("Explosion",workspace)
-            ex.Position=c.HumanoidRootPart.Position
-            ex.BlastRadius=25
-            ex.BlastPressure=0
-        end
-    end
-})
-
-AdminTab:Button({
-    Title="Puxar Todos",
-    Callback=function()
-        local hrp=lp.Character and lp.Character:FindFirstChild("HumanoidRootPart")
-        if not hrp then return end
-        for _,p in pairs(Players:GetPlayers()) do
-            if p.Character and p.Character:FindFirstChild("HumanoidRootPart") then
-                p.Character.HumanoidRootPart.CFrame = hrp.CFrame * CFrame.new(math.random(-6,6),0,math.random(-6,6))
-            end
-        end
-    end
-})
-
-AdminTab:Toggle({
-    Title="Spin Infinito",
-    Default=false,
-    Callback=function(state)
-        local c=getTarget().Character
-        if not c then return end
-        local hrp=c:FindFirstChild("HumanoidRootPart")
-        if not hrp then return end
-
-        if state then
-            local bav=Instance.new("BodyAngularVelocity",hrp)
-            bav.Name="Spin"
-            bav.AngularVelocity=Vector3.new(0,30,0)
-            bav.MaxTorque=Vector3.new(0,math.huge,0)
-        else
-            if hrp:FindFirstChild("Spin") then hrp.Spin:Destroy() end
-        end
-    end
-})
-
 AdminTab:Toggle({
     Title="Rainbow Player",
     Default=false,
     Callback=function(state)
+        _G.Rainbow = state
+
         task.spawn(function()
-            while state and lp.Character do
+            while _G.Rainbow and lp.Character do
                 for _,v in pairs(lp.Character:GetDescendants()) do
                     if v:IsA("BasePart") then
                         v.Color = Color3.fromHSV(tick()%5/5,1,1)
@@ -245,16 +239,6 @@ FunTab:Button({
             local hrp=t.Character.HumanoidRootPart
             hrp.Velocity=Vector3.new(9999,9999,9999)
             hrp.RotVelocity=Vector3.new(9999,9999,9999)
-        end
-    end
-})
-
-FunTab:Button({
-    Title="Enviar para Nárnia",
-    Callback=function()
-        local t=Players:FindFirstChild(funTarget)
-        if t and t.Character and t.Character:FindFirstChild("HumanoidRootPart") then
-            t.Character.HumanoidRootPart.CFrame=CFrame.new(0,500,0)
         end
     end
 })
@@ -293,43 +277,5 @@ SkyTab:Button({
             hrp.Anchored=true
             hrp.CFrame=CFrame.new(0,500,0)
         end
-    end
-})
-
---==================================================
--- CONFIG
---==================================================
-ConfigTab:Section({Title="Tema do Painel"})
-
-ConfigTab:Button({
-    Title="Tema Preto",
-    Callback=function()
-        WindUI:Notify({
-            Title="Config",
-            Content="Use Theme = Dark e reexecute o script",
-            Duration=4
-        })
-    end
-})
-
-ConfigTab:Button({
-    Title="Tema Roxo",
-    Callback=function()
-        WindUI:Notify({
-            Title="Config",
-            Content="Use Theme = Purple e reexecute o script",
-            Duration=4
-        })
-    end
-})
-
-ConfigTab:Button({
-    Title="Tema Branco (Abas Pretas)",
-    Callback=function()
-        WindUI:Notify({
-            Title="Config",
-            Content="Use Theme = Light (fundo branco, abas pretas)",
-            Duration=4
-        })
     end
 })
